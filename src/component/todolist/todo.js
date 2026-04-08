@@ -19,11 +19,25 @@ const Todo = () => {
 
   const [isEditItem, setIsEditItem] = React.useState("");
 
+  const [toggleButton, setToggleButton] = React.useState(false);
+
   // Add item to list
   const additem = () => {
     if (!InputData.trim()) {
       alert("Please fill the data");
-    } else {
+    } else if (InputData && toggleButton) {
+      setItems(
+        Items.map((curEle) => {
+          if (curEle.id === isEditItem) {
+            return { ...curEle, name: InputData.trim() };
+          }
+          return curEle;
+        })
+      );
+          setInputData([]);
+          setIsEditItem(null);
+          setToggleButton(false);
+    }else {
       const myNewItemData = {
         id: new Date().getTime().toString(), // Unique ID based on timestamp
         name: InputData.trim(), // Store the trimmed input value
@@ -38,9 +52,9 @@ const Todo = () => {
     const itemToEdit = Items.find((curEle) => {
       return curEle.id === index;
     });
-    if (itemToEdit) {
-      setIsEditItem(itemToEdit.id);
-    }
+    setInputData(itemToEdit.name);
+    setIsEditItem(index);
+    setToggleButton(true);
   };
 
   // Delete a single item by index
@@ -87,7 +101,11 @@ const Todo = () => {
               onChange={(event) => setInputData(event.target.value)}
               onKeyDown={handleKeyDown}
             />
-            <i className="fas fa-plus add-icon" onClick={additem}></i>
+            {toggleButton ? (
+              <i className="fas fa-edit add-icon" onClick={additem}></i>
+            ) : (
+              <i className="fas fa-plus add-icon" onClick={additem}></i>
+            )}
           </div>
 
           {/* ── Items List ── */}
